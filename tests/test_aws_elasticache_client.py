@@ -161,7 +161,7 @@ def remove_node_during_get_node(monkeypatch: MonkeyPatch, client: AWSElastiCache
     get_node = client.hasher.get_node
 
     def wrapped(key: str) -> str:
-        node = get_node(key)
+        node: str = get_node(key)
         if node == "10.0.0.1:11211" and "10.0.0.1:11211" in client.clients:
             client._refresh_clients(force=True)
         return node
@@ -345,7 +345,7 @@ def test_failed_node_recovered_by_another_thread(
 def test_failed_node_entry_removed_after_check(failed_node_client: AWSElastiCacheClient) -> None:
     class RacingFailedClients(type(failed_node_client._failed_clients)):  # type: ignore[misc]
         def __contains__(self, key: object) -> bool:
-            found = super().__contains__(key)
+            found: bool = super().__contains__(key)
             self.pop(key)
             return found
 
