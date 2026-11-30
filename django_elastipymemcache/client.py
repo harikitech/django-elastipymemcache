@@ -11,7 +11,8 @@ import re
 import threading
 import time
 import weakref
-from typing import Any, Callable, Concatenate, ParamSpec, TypeVar
+from collections.abc import Callable
+from typing import Any, Concatenate, ParamSpec, TypeVar
 
 from django.utils.encoding import force_str
 from pymemcache import MemcacheUnknownCommandError
@@ -183,7 +184,7 @@ def _retry_refresh_clients(
                     time.sleep(self._discovery_retry_delay)
                 try:
                     self._refresh_clients(force=True)
-                except Exception as e:
+                except (MemcacheError, OSError) as e:
                     logger.debug("Discovery refresh failed during retry: %r", e)
 
         assert last_exception is not None
@@ -215,8 +216,8 @@ class AWSElastiCacheClient(HashClient):  # type: ignore[misc]
         retry_attempts: int = 2,
         # Discovery & topology management
         use_vpc_ip_address: bool = True,
-        discovery_interval: float | int = 0.0,
-        discovery_retry_delay: float | int = 0.0,
+        discovery_interval: float = 0.0,
+        discovery_retry_delay: float = 0.0,
         **kwargs: Any,
     ) -> None:
         if not _AWS_CONFIGURATION_ENDPOINT_PATTERN.fullmatch(configuration_endpoint):
@@ -260,8 +261,8 @@ class AWSElastiCacheClient(HashClient):  # type: ignore[misc]
         self._topology_lock = threading.RLock()
         try:
             self._refresh_clients(force=True)
-        except Exception as e:
-            logger.exception(f"Initial discovery failed: {e}")
+        except Exception:
+            logger.exception("Initial discovery failed")
 
         if use_pooling:
             _pooled_clients.add(self)
