@@ -1,7 +1,8 @@
 import logging
 import os
 import threading
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 from django.core.cache import InvalidCacheBackendError
 from django.core.cache.backends.memcached import PyMemcacheCache
@@ -66,5 +67,5 @@ class ElastiPymemcache(PyMemcacheCache):
 
         try:
             client.close()
-        except Exception as e:
-            logger.warning("Exception occurred while closing ElastiCache client: %s", e)
+        except Exception:
+            logger.warning("Exception occurred while closing ElastiCache client", exc_info=True)

@@ -31,7 +31,7 @@ class FakeSocket:
 
     def settimeout(
         self,
-        timeout: float | int,
+        timeout: float,
     ) -> None:
         pass
 
